@@ -1,0 +1,110 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ event.title }}{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between mb-3">
+    <h1>{{ event.title }}</h1>
+    {% if event.category %}<span class="category-badge" style="background: {{ event.category.color }}">{{ event.category.name }}</span>{% endif %}
+</div>
+
+<div class="mb-3">
+    <strong>Date:</strong> {{ event.startDate|date('d/m/Y H:i') }} - {{ event.endDate|date('d/m/Y H:i') }}<br>
+    <strong>Lieu:</strong> {{ event.location }}<br>
+    <strong>Statut:</strong> {{ event.status }}<br>
+    <strong>Places:</strong> {{ stats.participants }} / {{ stats.maxParticipants is null ? 'illimité' : stats.maxParticipants }}
+</div>
+
+{% if event.image %}
+    <img src="{{ event.image }}" class="img-fluid rounded mb-3" alt="event image">
+{% endif %}
+
+<p>{{ event.description }}</p>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    {% if app.user %}
+        <form action="{{ path('event_register', {id: event.id}) }}" method="post"><button class="btn btn-success">S'inscrire</button></form>
+        <form action="{{ path('event_unregister', {id: event.id}) }}" method="post"><button class="btn btn-outline-secondary">Se désinscrire</button></form>
+        <form action="{{ path('event_toggle_favorite', {id: event.id}) }}" method="post"><button class="btn btn-outline-warning">Favori</button></form>
+        <a class="btn btn-outline-dark" href="{{ path('event_ticket_pdf', {id: event.id}) }}">Ticket PDF</a>
+    {% endif %}
+
+    {% if is_granted('EVENT_EDIT', event) %}
+        <a class="btn btn-primary" href="{{ path('event_edit', {id: event.id}) }}">Modifier</a>
+        <a class="btn btn-outline-primary" href="{{ path('event_participants', {id: event.id}) }}">Participants</a>
+        <a class="btn btn-outline-primary" href="{{ path('event_participants_csv', {id: event.id}) }}">Export CSV</a>
+        <form action="{{ path('event_change_status', {id: event.id, status: 'published'}) }}" method="post"><button class="btn btn-outline-success">Publier</button></form>
+        <form action="{{ path('event_change_status', {id: event.id, status: 'completed'}) }}" method="post"><button class="btn btn-outline-info">Terminer</button></form>
+        <form action="{{ path('event_change_status', {id: event.id, status: 'cancelled'}) }}" method="post"><button class="btn btn-outline-danger">Annuler</button></form>
+        <form action="{{ path('event_delete', {id: event.id}) }}" method="post" onsubmit="return confirm('Supprimer cet événement ?')">
+            <input type="hidden" name="_token" value="{{ csrf_token('delete_event_' ~ event.id) }}">
+            <button class="btn btn-danger">Supprimer</button>
+        </form>
+    {% endif %}
+
+    {% if app.user and is_granted('REVIEW_CREATE', event) %}
+        <a class="btn btn-secondary" href="{{ path('review_new', {id: event.id}) }}">Laisser un avis</a>
+    {% endif %}
+</div>
+
+<div class="mb-4">
+    <h3>Partage</h3>
+    {% set eventUrl = absolute_url(path('event_show', {id: event.id})) %}
+    {% set text = event.title ~ ' - ' ~ event.location %}
+    <a class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ eventUrl|url_encode }}">Facebook</a>
+    <a class="btn btn-sm btn-outline-info" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url={{ eventUrl|url_encode }}&text={{ text|url_encode }}">X</a>
+    <a class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url={{ eventUrl|url_encode }}">LinkedIn</a>
+</div>
+
+<div class="mb-4">
+    <h3>Localisation</h3>
+    <div id="event-map" style="height: 320px; border-radius: 8px;"></div>
+</div>
+
+<h3>Avis (moyenne {{ stats.averageRating|number_format(2, ',', ' ') }}/5)</h3>
+{% for review in event.reviews %}
+    <div class="card mb-2">
+        <div class="card-body">
+            <strong>{{ review.author.fullName }}</strong> - {{ review.rating }}/5
+            <p class="mb-1">{{ review.comment }}</p>
+            <small class="text-muted">{{ review.createdAt|date('d/m/Y H:i') }}</small>
+            {% if app.user and (app.user.id == review.author.id or is_granted('ROLE_ADMIN')) %}
+                <div class="mt-2 d-flex gap-2">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ path('review_edit', {id: review.id}) }}">Modifier</a>
+                    <form action="{{ path('review_delete', {id: review.id}) }}" method="post">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete_review_' ~ review.id) }}">
+                        <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% else %}
+    <p class="text-muted">Pas encore d'avis.</p>
+{% endfor %}
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    (function () {
+        const locationText = {{ event.location|json_encode|raw }};
+        const map = L.map('event-map').setView([48.8566, 2.3522], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(locationText))
+            .then(function (response) { return response.json(); })
+            .then(function (results) {
+                if (!results || !results.length) {
+                    L.marker([48.8566, 2.3522]).addTo(map).bindPopup(locationText);
+                    return;
+                }
+                const lat = parseFloat(results[0].lat);
+                const lon = parseFloat(results[0].lon);
+                map.setView([lat, lon], 12);
+                L.marker([lat, lon]).addTo(map).bindPopup(locationText).openPopup();
+            });
+    })();
+</script>
+{% endblock %}

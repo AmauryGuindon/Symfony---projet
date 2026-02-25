@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+{% block title %}Participants{% endblock %}
+{% block body %}
+<h1>Participants - {{ event.title }}</h1>
+<ul class="list-group">
+    {% for participant in participants %}
+        <li class="list-group-item">{{ participant.fullName }} ({{ participant.email }})</li>
+    {% else %}
+        <li class="list-group-item text-muted">Aucun participant</li>
+    {% endfor %}
+</ul>
+{% endblock %}

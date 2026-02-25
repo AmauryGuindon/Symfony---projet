@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% block title %}Modifier profil{% endblock %}
+{% block body %}
+<h1>Modifier mon profil</h1>
+{{ form_start(form) }}
+<div class="row g-3">
+    <div class="col-md-6">{{ form_row(form.firstName) }}</div>
+    <div class="col-md-6">{{ form_row(form.lastName) }}</div>
+    <div class="col-12">{{ form_row(form.bio) }}</div>
+    <div class="col-12">{{ form_row(form.avatar) }}</div>
+</div>
+<button class="btn btn-primary">Sauvegarder</button>
+{{ form_end(form) }}
+{% endblock %}

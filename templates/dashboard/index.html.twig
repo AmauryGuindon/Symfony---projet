@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+<h1>Dashboard organisateur</h1>
+<div class="row mb-4">
+    <div class="col-md-4"><div class="card"><div class="card-body"><strong>Événements:</strong> {{ stats.totalEvents }}</div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body"><strong>Participants:</strong> {{ stats.totalParticipants }}</div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body"><strong>Revenus:</strong> {{ stats.totalRevenue }} EUR</div></div></div>
+</div>
+
+<h3>Détail par événement</h3>
+<table class="table table-striped">
+    <thead><tr><th>Titre</th><th>Participants</th><th>Revenu</th></tr></thead>
+    <tbody>
+    {% for row in stats.events %}
+        <tr>
+            <td><a href="{{ path('event_show', {id: row.event.id}) }}">{{ row.event.title }}</a></td>
+            <td>{{ row.participants }}</td>
+            <td>{{ row.revenue }} EUR</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="3" class="text-muted">Aucun événement</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

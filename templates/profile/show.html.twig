@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+{% block title %}Profil{% endblock %}
+{% block body %}
+<h1>Mon profil</h1>
+<p><strong>Nom:</strong> {{ user.fullName }}</p>
+<p><strong>Email:</strong> {{ user.email }}</p>
+<p><strong>Bio:</strong> {{ user.bio ?: 'Aucune bio' }}</p>
+{% if user.avatar %}<p><img src="{{ user.avatar }}" style="max-width:120px"></p>{% endif %}
+<a class="btn btn-primary mb-4" href="{{ path('profile_edit') }}">Modifier profil</a>
+
+<div class="row">
+    <div class="col-md-6">
+        <h3>Événements créés</h3>
+        <ul class="list-group mb-3">
+            {% for event in createdEvents %}
+                <li class="list-group-item"><a href="{{ path('event_show', {id: event.id}) }}">{{ event.title }}</a></li>
+            {% else %}<li class="list-group-item text-muted">Aucun</li>{% endfor %}
+        </ul>
+    </div>
+    <div class="col-md-6">
+        <h3>Événements participés</h3>
+        <ul class="list-group mb-3">
+            {% for event in participatingEvents %}
+                <li class="list-group-item"><a href="{{ path('event_show', {id: event.id}) }}">{{ event.title }}</a></li>
+            {% else %}<li class="list-group-item text-muted">Aucun</li>{% endfor %}
+        </ul>
+    </div>
+</div>
+
+<h3>Mes avis</h3>
+<ul class="list-group">
+    {% for review in reviews %}
+        <li class="list-group-item">{{ review.event.title }} - {{ review.rating }}/5</li>
+    {% else %}<li class="list-group-item text-muted">Aucun avis</li>{% endfor %}
+</ul>
+{% endblock %}

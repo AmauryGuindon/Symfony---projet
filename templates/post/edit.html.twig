@@ -1,0 +1,8 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Modifier post{% endblock %}
+
+{% block body %}
+<h1 class="mb-3">Modifier le post</h1>
+{% include 'post/_form.html.twig' with {button_label: 'Enregistrer'} %}
+{% endblock %}

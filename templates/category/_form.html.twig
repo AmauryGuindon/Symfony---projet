@@ -1,0 +1,9 @@
+{{ form_start(form) }}
+<div class="row g-3">
+    <div class="col-md-6">{{ form_row(form.name) }}</div>
+    <div class="col-md-6">{{ form_row(form.slug) }}</div>
+    <div class="col-md-6">{{ form_row(form.color) }}</div>
+    <div class="col-md-6">{{ form_row(form.icon) }}</div>
+</div>
+<button class="btn btn-primary">{{ button_label|default('Sauvegarder') }}</button>
+{{ form_end(form) }}

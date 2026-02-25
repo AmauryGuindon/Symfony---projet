@@ -1,0 +1,70 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block body %}
+<article class="surface-card p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+        <div>
+            <h1 class="mb-2">{{ post.title }}</h1>
+            <p class="text-muted mb-0">Par {{ post.author ? post.author.fullName : 'Anonyme' }} le {{ post.createdAt|date('d/m/Y H:i') }}</p>
+        </div>
+        {% if post.category %}
+            <span class="category-badge" style="background: {{ post.category.color }}">{{ post.category.name }}</span>
+        {% endif %}
+    </div>
+
+    {% if post.image %}
+        <div class="mb-3">
+            <img src="{{ asset(post.image) }}" alt="{{ post.title }}" class="img-fluid rounded" loading="lazy">
+        </div>
+    {% endif %}
+
+    <div class="mb-3">{{ post.content|nl2br }}</div>
+
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="{{ path('post_index') }}">Retour</a>
+        {% if app.user and (app.user.id == post.author.id or is_granted('ROLE_ADMIN')) %}
+            <a class="btn btn-outline-primary" href="{{ path('post_edit', {id: post.id}) }}">Modifier</a>
+            <form method="post" action="{{ path('post_delete', {id: post.id}) }}" onsubmit="return confirm('Supprimer ce post ?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_post_' ~ post.id) }}">
+                <button class="btn btn-outline-danger">Supprimer</button>
+            </form>
+        {% endif %}
+    </div>
+</article>
+
+<section class="surface-card p-4">
+    <h2 class="h4 mb-3">Commentaires ({{ post.comments|length }})</h2>
+
+    {% if app.user and commentForm %}
+        {{ form_start(commentForm) }}
+            {{ form_row(commentForm.content) }}
+            <button class="btn btn-primary btn-sm">Commenter</button>
+        {{ form_end(commentForm) }}
+        <hr>
+    {% else %}
+        <p class="text-muted">Connecte-toi pour commenter.</p>
+    {% endif %}
+
+    {% for comment in post.comments %}
+        <div class="mb-3 pb-3 border-bottom">
+            <div class="d-flex justify-content-between align-items-start">
+                <p class="mb-1">
+                    <strong>{{ comment.author ? comment.author.fullName : 'Anonyme' }}</strong>
+                    <span class="text-muted">- {{ comment.createdAt|date('d/m/Y H:i') }}</span>
+                </p>
+                {% if app.user and (app.user.id == comment.author.id or app.user.id == post.author.id or is_granted('ROLE_ADMIN')) %}
+                    <form method="post" action="{{ path('comment_delete', {id: comment.id}) }}" onsubmit="return confirm('Supprimer ce commentaire ?');">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete_comment_' ~ comment.id) }}">
+                        <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                    </form>
+                {% endif %}
+            </div>
+            <p class="mb-0">{{ comment.content|nl2br }}</p>
+        </div>
+    {% else %}
+        <p class="text-muted mb-0">Aucun commentaire pour le moment.</p>
+    {% endfor %}
+</section>
+{% endblock %}

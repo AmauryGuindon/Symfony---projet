@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: DejaVu Sans, sans-serif; }
+        .box { border: 1px solid #222; padding: 20px; border-radius: 6px; }
+        .code { margin-top: 20px; font-size: 18px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Billet de participation</h1>
+    <div class="box">
+        <p><strong>Événement:</strong> {{ event.title }}</p>
+        <p><strong>Participant:</strong> {{ user.fullName }}</p>
+        <p><strong>Date:</strong> {{ event.startDate|date('d/m/Y H:i') }}</p>
+        <p><strong>Lieu:</strong> {{ event.location }}</p>
+        <p class="code">QR / Check-in: {{ ticketCode }}</p>
+    </div>
+</body>
+</html>
